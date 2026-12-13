@@ -1,6 +1,6 @@
 {
   "LENSEGUA-MASTER-2026": {
-    "activo": true,
+    "activo": false,
     "dispositivo": "LIBRE",
     "nota": "Administrador"
   },
@@ -10,7 +10,7 @@
     "nota": "Usuario 1"
   },
   "AUTORIZACION-1": {
-    "activo": true,
+    "activo": false,
     "dispositivo": "LIBRE",
     "nota": "Usuario 2"
   }

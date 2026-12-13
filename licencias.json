@@ -5,7 +5,7 @@
     "nota": "Administrador"
   },
   "INVITADO-01": {
-    "activo": true,
+    "activo": false,
     "dispositivo": "LIBRE",
     "nota": "Usuario 1"
   },

@@ -1,31 +1,19 @@
 {
-  "name": "Traductor de Señas Dual",
-  "short_name": "Señas Dual",
-  "id": "./",
+  "name": "Traductor LENSEGUA",
+  "short_name": "LENSEGUA",
+  "description": "Traductor de Lengua de Se\u00f1as de Guatemala 100% offline con voz y asistencia medica.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "fullscreen"],
   "orientation": "any",
-  "background_color": "#060d09",
-  "theme_color": "#07120d",
-  "lang": "es",
-  "dir": "ltr",
-  "description": "Traductor de señas autónomo y offline con cámara, voz local en español, diccionario precargado, avatar 3D, emergencia médica y ficha médica guardada en el dispositivo.",
-  "categories": ["education", "medical", "accessibility"],
-  "prefer_related_applications": false,
+  "background_color": "#0b1a14",
+  "theme_color": "#10b981",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

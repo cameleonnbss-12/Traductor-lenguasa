@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#07120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.json">
+<title>👤 Traductor de Señas Dual</title>
+<style>
+  :root{
+    --bg:#060d09;
+    --bg2:#0a1712;
+    --panel:rgba(17,36,28,.78);
+    --panel-solid:#0d1d16;
+    --line:rgba(74,222,128,.20);
+    --line-soft:rgba(148,163,184,.14);
+    --accent:#2ee06a;
+    --accent2:#00d9a6;
+    --blue:#3bb4ff;
+    --text:#eafaf1;
+    --muted:#8fae9f;
+    --danger:#ff6b6b;
+    --radius:22px;
+    --shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 700px at 12% -10%,rgba(46,224,106,.16),transparent 60%),
+      radial-gradient(900px 600px at 100% 0%,rgba(0,217,166,.10),transparent 55%),
+      radial-gradient(700px 500px at 50% 120%,rgba(59,180,255,.08),transparent 60%),
+      var(--bg);
+    padding:env(safe-area-inset-top) 14px calc(18px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .topbar{
+    max-width:1200px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:10px 2px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px;font-size:16px}
+  .brand .logo{
+    display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font-size:20px;
+    background:linear-gradient(145deg,rgba(46,224,106,.22),rgba(0,217,166,.08));
+    border:1px solid var(--line);box-shadow:inset 0 0 18px rgba(46,224,106,.15);
+  }
+  .badge{
+    font-size:11px;font-weight:700;letter-spacing:.6px;color:var(--accent2);
+    border:1px solid rgba(0,217,166,.35);background:rgba(0,217,166,.08);
+    padding:6px 10px;border-radius:999px;white-space:nowrap;
+  }
+  main{max-width:1200px;margin:0 auto}
+  .screen{display:none;animation:fade .28s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Pantalla inicial ---------- */
+  .home-hero{text-align:center;padding:26px 10px 8px}
+  .eyebrow{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:2.4px;color:var(--accent2);
+    text-transform:uppercase;margin:0 0 14px;opacity:.9;
+  }
+  .home-hero h1{
+    margin:0 0 14px;font-size:clamp(28px,6vw,46px);line-height:1.08;font-weight:850;letter-spacing:-.5px;
+    background:linear-gradient(120deg,#fff 20%,#9af7c3 55%,#4be0b0 90%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .lead{max-width:560px;margin:0 auto;color:var(--muted);font-size:clamp(14px,2.4vw,16px);line-height:1.55}
+  .roles{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;
+    max-width:900px;margin:34px auto 0;
+  }
+  .role-card{
+    position:relative;display:flex;flex-direction:column;gap:16px;text-align:left;
+    padding:26px 24px;min-height:220px;cursor:pointer;color:var(--text);
+    background:linear-gradient(160deg,rgba(22,48,36,.92),rgba(10,23,17,.92));
+    border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+    overflow:hidden;
+  }
+  .role-card::after{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(300px 200px at 85% 10%,rgba(46,224,106,.16),transparent 70%);
+  }
+  .role-card:active{transform:scale(.985)}
+  .role-card:hover{border-color:rgba(46,224,106,.55);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 0 1px rgba(46,224,106,.15) inset}
+  .role-icon{
+    display:grid;place-items:center;width:66px;height:66px;font-size:34px;border-radius:20px;
+    background:linear-gradient(145deg,rgba(46,224,106,.20),rgba(0,217,166,.06));
+    border:1px solid var(--line);
+  }
+  .role-info{display:flex;flex-direction:column;gap:5px}
+  .role-tag{font-size:10px;font-weight:800;letter-spacing:1.6px;color:var(--accent2)}
+  .role-name{font-size:clamp(20px,3.4vw,25px);font-weight:800;letter-spacing:-.3px}
+  .role-desc{color:var(--muted);font-size:14px;line-height:1.45}
+  .hint{text-align:center;color:var(--muted);font-size:12.5px;margin:26px 0 0}
+  .role-card-wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;padding:20px 24px}
+  .role-card-wide .role-icon{flex:0 0 auto}
+
+  /* ---------- Velocidad y tiempo de reconocimiento ---------- */
+  .speed-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+  .speed-seg .chip{width:100%;border-radius:12px;text-align:center;font-size:12px;padding:9px 6px}
+  .rec-time{
+    margin-top:7px;font-size:12.5px;font-weight:800;letter-spacing:.2px;color:var(--accent2);
+    font-variant-numeric:tabular-nums;min-height:18px;
+  }
+  .rec-time.ok{color:#fff}
+
+  /* ---------- Todo en Uno: respuesta rápida ---------- */
+  .aio-banner{
+    border:1px solid rgba(0,217,166,.38);background:rgba(0,217,166,.09);color:#c9f9e8;
+    border-radius:14px;padding:11px 14px;margin:0 0 14px;font-size:12.5px;font-weight:700;line-height:1.45;
+  }
+  .aio-banner.hidden,.aio-panel.hidden,.aio-alerta.hidden{display:none}
+  .aio-textarea{min-height:74px;resize:vertical;line-height:1.45}
+  .aio-alerta{
+    margin-top:10px;border:1px solid rgba(255,90,90,.42);background:rgba(255,70,70,.10);
+    color:#ffd7d7;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;line-height:1.45;
+  }
+
+  /* ---------- Estructura de modo ---------- */
+  .screen-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px;flex-wrap:wrap;
+  }
+  .head-title{font-weight:800;font-size:clamp(15px,2.8vw,18px);display:flex;align-items:center;gap:8px}
+  .room-tag{
+    font-size:10.5px;font-weight:800;letter-spacing:.8px;color:var(--accent2);
+    border:1px solid rgba(0,217,166,.3);background:rgba(0,217,166,.08);
+    padding:4px 9px;border-radius:999px;
+  }
+  .btn{
+    font:inherit;font-weight:700;font-size:13.5px;color:var(--text);cursor:pointer;
+    background:linear-gradient(160deg,rgba(30,59,46,.9),rgba(14,30,23,.9));
+    border:1px solid var(--line);border-radius:13px;padding:11px 15px;min-height:44px;
+    transition:transform .12s ease,border-color .15s ease,background .15s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:hover{border-color:rgba(46,224,106,.5)}
+  .btn.ghost{background:rgba(255,255,255,.03)}
+  .btn.primary{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));color:#03110a;border:none;
+    box-shadow:0 10px 26px rgba(46,224,106,.28);
+  }
+  .btn.primary:hover{filter:brightness(1.05)}
+  .btn.danger{color:var(--danger);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.06)}
+  .btn.eliminar-ficha{
+    color:#fff;border:none;background:linear-gradient(135deg,#e53935,#b71c1c);
+    box-shadow:0 8px 20px rgba(229,57,53,.28);
+  }
+  .btn.eliminar-ficha:hover{filter:brightness(1.08)}
+  .btn-row{display:flex;gap:9px;align-items:stretch}
+  .btn-row.wrap{flex-wrap:wrap}
+  .btn-row .btn{flex:1 1 auto}
+  .text-input{
+    width:100%;font:inherit;font-size:14px;color:var(--text);
+    background:rgba(2,10,6,.7);border:1px solid var(--line);border-radius:12px;
+    padding:11px 13px;min-height:44px;margin:6px 0 10px;
+  }
+  .text-input::placeholder{color:#5f8a76}
+  .text-input:focus{outline:none;border-color:rgba(46,224,106,.6);box-shadow:0 0 0 3px rgba(46,224,106,.12)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .video-oculto{
+    position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1;
+  }
+  .file-input{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;
+  }
+  .file-btn{
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    width:100%;box-sizing:border-box;margin-bottom:10px;user-select:none;
+  }
+  .file-btn.disabled{opacity:.6;pointer-events:none}
+  .progreso{
+    margin-top:12px;height:10px;width:100%;border-radius:999px;overflow:hidden;
+    background:rgba(255,255,255,.08);border:1px solid var(--line);
+  }
+  .progreso.hidden{display:none}
+  .progreso-fill{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    transition:width .18s ease;
+  }
+  .panel{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .panel-title{font-size:12px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent2);margin:0 0 10px}
+  .tiny{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+  .tiny b{color:#bfe9d0}
+
+  /* ---------- Lista de señas guardadas ---------- */
+  .senas-lista{display:grid;gap:8px;margin-top:12px}
+  .senas-lista .vacio{margin:2px 0 0}
+  .sena-item{
+    display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;
+    background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.05);
+  }
+  .sena-item .sena-nombre{flex:1 1 auto;font-weight:700;font-size:13.5px;color:#dffbec;word-break:break-word}
+  .sena-item .sena-meta{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sena-item .btn-borrar{
+    flex:0 0 auto;font:inherit;font-size:12px;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(160deg,#ff5b5b,#d62f2f);border:none;border-radius:9px;
+    padding:8px 13px;min-height:36px;transition:transform .12s ease,filter .15s ease;
+  }
+  .sena-item .btn-borrar:active{transform:scale(.95)}
+  .sena-item .btn-borrar:hover{filter:brightness(1.08)}
+
+  /* ---------- Modo cámara ---------- */
+  .camera-grid{
+    display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,.55fr);
+    gap:14px;align-items:start;
+  }
+  .camera-side{display:grid;gap:12px;align-content:start;max-height:76vh;overflow-y:auto;padding-right:2px}
+  .camera-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+  .camera-side .panel{padding:13px}
+  .camera-side .senas-lista{max-height:20vh;overflow-y:auto}
+  .video-panel{padding:12px;display:flex;flex-direction:column;min-height:0}
+  .video-wrap{
+    position:relative;width:100%;aspect-ratio:4/3;max-height:76vh;border-radius:16px;overflow:hidden;
+    background:#020a06;border:1px solid rgba(46,224,106,.28);
+  }
+  #video{display:none}
+  #overlay{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);display:block}
+  .mesa-overlay{
+    position:absolute;left:0;right:0;bottom:0;height:25%;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(135deg,rgba(250,204,21,.13) 0 10px,rgba(250,204,21,.04) 10px 20px);
+    border-top:2px dashed rgba(250,204,21,.8);
+  }
+  .mesa-overlay::after{
+    content:"Zona ignorada · Modo Mesa";position:absolute;left:10px;top:8px;
+    font-size:10px;font-weight:800;letter-spacing:.8px;color:#fde68a;
+    background:rgba(2,10,6,.7);border:1px solid rgba(250,204,21,.45);border-radius:999px;padding:4px 8px;
+  }
+  .mesa-overlay.hidden{display:none}
+  .grabar-panel .btn.primary{font-size:16px;min-height:54px}
+  .quick-panel .speed-seg{margin-top:10px}
+  .btn.toggle-on{
+    border-color:rgba(46,224,106,.75);background:rgba(46,224,106,.16);color:#dffbec;
+    box-shadow:0 0 0 1px rgba(46,224,106,.18) inset;
+  }
+  .cam-status{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    padding:18px;font-size:13.5px;line-height:1.5;color:#cfeee0;background:rgba(4,12,8,.72);z-index:2;
+  }
+  .cam-status.hidden{display:none}
+  .cam-status small{display:block;margin-top:8px;color:var(--muted);font-size:11.5px;max-width:330px}
+  .grabar-overlay{
+    position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    background:rgba(2,10,6,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:none;text-align:center;padding:16px;
+  }
+  .grabar-overlay.hidden{display:none}
+  .grabar-num{
+    font-size:clamp(60px,18vw,112px);font-weight:900;line-height:1;color:#fff;
+    text-shadow:0 8px 34px rgba(46,224,106,.55);font-variant-numeric:tabular-nums;
+  }
+  .grabar-overlay.rec .grabar-num{font-size:clamp(46px,13vw,82px);color:var(--accent2)}
+  .grabar-sub{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#cfeee0}
+  .detect-box{margin-top:12px;display:grid;gap:6px}
+  .label{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+  .sena-big{
+    font-size:clamp(28px,7vw,44px);font-weight:850;letter-spacing:-.5px;line-height:1.05;
+    color:#fff;min-height:1.05em;word-break:break-word;
+  }
+  .manos-estado{
+    font-size:11px;color:var(--muted);letter-spacing:.3px;min-height:14px;opacity:.9;
+  }
+  .manos-estado.entrelazadas{color:#fde68a}
+  .manos-estado.hidden{display:none}
+  .phrase-row{font-size:13.5px;color:var(--muted);word-break:break-word;min-height:20px}
+  .phrase-row span{color:#bfe9d0;font-weight:600}
+  .side-col{display:grid;gap:14px}
+  .history-panel{min-height:0}
+  .history-list{list-style:none;margin:0;padding:0;max-height:300px;overflow-y:auto;display:grid;gap:7px}
+  .history-list.large{max-height:min(58vh,520px)}
+  .history-list li{
+    display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:11px;
+    background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.04);
+    font-size:13.5px;
+  }
+  .history-list li .hora{color:#5f8a76;font-variant-numeric:tabular-nums;font-size:11.5px;flex:0 0 auto}
+  .history-list li .sena{font-weight:700;color:#dffbec;word-break:break-word}
+  .history-list li.empty{justify-content:center;color:var(--muted);font-size:12.5px;background:transparent;border-style:dashed}
+
+  /* ---------- Modo bocina ---------- */
+  .live-badge{
+    display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:1px;
+    color:var(--danger);border:1px solid rgba(255,107,107,.35);background:rgba(255,107,107,.08);
+    padding:6px 11px;border-radius:999px;
+  }
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 0 rgba(255,107,107,.6);animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,107,.55)}70%{box-shadow:0 0 0 9px rgba(255,107,107,0)}100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}}
+  .speaker-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:start}
+  .monitor-panel{
+    display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 20px;
+    background:
+      radial-gradient(600px 300px at 50% -10%,rgba(46,224,106,.16),transparent 60%),
+      var(--panel);
+    min-height:min(58vh,520px);justify-content:center;
+  }
+  .sena-huge{
+    font-size:clamp(52px,15vw,120px);font-weight:900;line-height:1;letter-spacing:-2px;
+    background:linear-gradient(140deg,#ffffff 10%,#a9f7c9 55%,#41e3b5 95%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    margin:10px 0 18px;word-break:break-word;max-width:100%;
+  }
+  .sena-huge.empty{-webkit-text-fill-color:#2c4438;background:none;color:#2c4438}
+  .sena-huge.urgente{
+    background:linear-gradient(140deg,#fff 10%,#ffb3b3 55%,#ff5b5b 95%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .speaker-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+  .speaker-actions .btn{min-width:170px;font-size:15px;padding:14px 22px}
+  .status-line{font-size:12.5px;color:var(--muted);min-height:18px}
+  .status-line.ok{color:var(--accent2)}
+
+  /* ---------- Conexión directa PeerJS (Monitor/PC) ---------- */
+  .sala-card{
+    width:100%;border:1px solid rgba(59,180,255,.38);border-radius:18px;padding:14px 16px;
+    margin-bottom:16px;
+    background:
+      radial-gradient(420px 160px at 50% -20%,rgba(59,180,255,.22),transparent 70%),
+      rgba(6,22,30,.62);
+    box-shadow:inset 0 0 30px rgba(59,180,255,.06);
+  }
+  .sala-codigo{
+    margin:6px 0 4px;font-size:clamp(30px,8.4vw,56px);font-weight:900;line-height:1.05;
+    letter-spacing:1.5px;color:#eaf9ff;font-variant-numeric:tabular-nums;
+    text-shadow:0 0 24px rgba(59,180,255,.35);word-break:break-word;user-select:all;
+  }
+  .sala-sub{font-size:12.5px;line-height:1.45;color:var(--muted)}
+  .sala-sub b{color:var(--text)}
+  .peer-status{font-size:12.5px;line-height:1.45;color:var(--muted);min-height:18px;margin-top:8px}
+  .peer-status.ok{color:var(--accent2)}
+  .peer-status.error{color:#ffb3b3}
+  .peer-panel .peer-row{display:flex;gap:8px;align-items:stretch;margin-top:4px}
+  .peer-panel .peer-row .btn{flex:1 1 auto;min-height:50px}
+  .peer-input{
+    flex:0 0 132px;max-width:132px;font-size:24px;font-weight:900;letter-spacing:7px;
+    text-align:center;font-variant-numeric:tabular-nums;padding-left:14px;
+  }
+  .peer-desconectar{margin-top:8px;font-size:12px;padding:9px 12px}
+  .peer-desconectar.oculto{display:none}
+  @media (max-width:480px){
+    .peer-panel .peer-row{flex-wrap:wrap}
+    .peer-input{flex:1 1 100%;max-width:none}
+    .peer-panel .peer-row .btn{flex:1 1 100%}
+  }
+
+  @media (max-width:820px){
+    .camera-grid,.speaker-grid{grid-template-columns:1fr}
+    .camera-side{max-height:none;overflow:visible;padding-right:0}
+    .camera-extra{grid-template-columns:1fr}
+    .video-wrap{max-height:62vh}
+    .grabar-panel .btn.primary{font-size:17px;min-height:58px}
+    .monitor-panel{min-height:auto;padding:30px 18px}
+    .roles{grid-template-columns:1fr;max-width:560px}
+    .role-card{min-height:0;flex-direction:row;align-items:center;padding:20px}
+    .role-icon{width:58px;height:58px;font-size:30px;flex:0 0 auto}
+    .history-list{max-height:230px}
+  }
+  @media (max-width:480px){
+    body{padding-left:10px;padding-right:10px}
+    .brand{font-size:14px}
+    .task-title{font-size:13px}
+    .head-title{gap:6px}
+    .room-tag{display:none}
+  }
+
+  /* ---------- Emergencia médica y síntomas ---------- */
+  .btn.emergencia{
+    background:linear-gradient(135deg,#ff5b5b,#c81e1e);color:#fff;border:none;
+    box-shadow:0 10px 26px rgba(255,60,60,.35);animation:latido 2.4s ease-in-out infinite;
+  }
+  .btn.emergencia:hover{filter:brightness(1.08);border:none}
+  @keyframes latido{
+    0%,100%{box-shadow:0 10px 26px rgba(255,60,60,.32)}
+    50%{box-shadow:0 10px 34px rgba(255,60,60,.62)}
+  }
+  .emergencia-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:14px;align-items:start}
+  .emergencia-aviso{
+    display:flex;align-items:center;gap:8px;border:1px solid rgba(255,90,90,.4);
+    background:rgba(255,70,70,.09);color:#ffd7d7;border-radius:12px;padding:10px 12px;
+    font-size:12.5px;font-weight:700;line-height:1.4;margin-bottom:12px;
+  }
+  .body-svg-wrap{display:flex;justify-content:center;align-items:center;padding:6px 0 2px}
+  #cuerpo-svg{width:min(290px,80vw);height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  #cuerpo-svg .zona{cursor:pointer}
+  #cuerpo-svg .fig{
+    fill:rgba(148,163,184,.13);stroke:rgba(148,163,184,.42);stroke-width:2;
+    transition:fill .15s ease,stroke .15s ease,filter .15s ease;
+  }
+  #cuerpo-svg .zona:hover .fig{stroke:rgba(255,140,140,.9);fill:rgba(255,90,90,.17)}
+  #cuerpo-svg .zona.activa .fig{fill:rgba(255,74,74,.55);stroke:#ff9a9a;filter:drop-shadow(0 0 7px rgba(255,70,70,.65))}
+  #cuerpo-svg .zona-label{
+    fill:#9fbfae;font-size:9.5px;font-weight:800;letter-spacing:.2px;text-anchor:middle;
+    pointer-events:none;font-family:inherit;
+  }
+  #cuerpo-svg .zona.activa .zona-label{fill:#fff}
+  #cuerpo-svg .zona-off{display:none}
+  .vista-toggle{display:flex;justify-content:center;margin:4px 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chip{
+    display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:13px;
+    font-weight:700;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line-soft);
+    border-radius:999px;padding:9px 14px;min-height:40px;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s ease;
+  }
+  .chip:active{transform:scale(.96)}
+  .chip.activa{background:rgba(255,80,80,.2);border-color:rgba(255,95,95,.8);color:#ffdcdc}
+  .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+  .seg .chip{width:100%;border-radius:12px;text-align:center}
+  .emergencia-resumen{
+    margin-top:12px;border:1px dashed rgba(255,100,100,.35);border-radius:12px;
+    padding:10px 12px;font-size:12.5px;line-height:1.5;color:#ffdcdc;background:rgba(255,70,70,.05);
+    min-height:20px;word-break:break-word;
+  }
+  .btn.comunicar{
+    width:100%;margin-top:12px;font-size:16px;font-weight:850;padding:16px 18px;min-height:58px;
+    border:none;border-radius:16px;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#ff5b5b,#c81e1e);
+    box-shadow:0 14px 34px rgba(255,50,50,.38);
+  }
+  .btn.comunicar:active{transform:scale(.985)}
+  .btn.comunicar:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+  .ficha-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  .ficha-form .campo-full{grid-column:1 / -1}
+  .ficha-card{
+    border:1px solid rgba(46,224,106,.32);background:rgba(46,224,106,.06);
+    border-radius:16px;padding:14px;margin-top:12px;
+  }
+  .ficha-card.hidden{display:none}
+  .ficha-card h4{margin:0 0 10px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent2)}
+  .ficha-linea{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:6px;
+  }
+  .ficha-linea:last-child{margin-bottom:0}
+  .ficha-linea .k{color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;flex:0 0 auto}
+  .ficha-linea .v{font-weight:700;text-align:right;word-break:break-word;font-size:14px}
+  .emergencia-card{
+    border:2px solid rgba(255,80,80,.75);border-radius:var(--radius);padding:16px 18px;
+    margin-bottom:14px;position:relative;overflow:hidden;
+    background:
+      radial-gradient(600px 240px at 100% 0,rgba(255,70,70,.22),transparent 65%),
+      linear-gradient(160deg,rgba(74,10,10,.92),rgba(24,5,5,.95));
+    animation:alerta 1.7s ease-in-out infinite alternate;
+  }
+  .emergencia-card.hidden{display:none}
+  @keyframes alerta{
+    from{box-shadow:0 0 22px rgba(255,60,60,.18)}
+    to{box-shadow:0 0 46px rgba(255,60,60,.42)}
+  }
+  .emergencia-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .emergencia-tag{
+    display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:1.2px;
+    color:#fff;background:rgba(255,60,60,.35);border:1px solid rgba(255,120,120,.55);
+    padding:6px 11px;border-radius:999px;
+  }
+  .emergencia-cerrar{
+    font:inherit;font-size:12px;font-weight:800;color:#ffd7d7;cursor:pointer;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,120,120,.3);border-radius:9px;
+    padding:7px 11px;min-height:34px;
+  }
+  .emergencia-texto{
+    font-size:clamp(17px,4.2vw,24px);font-weight:850;line-height:1.32;color:#fff;
+    margin:6px 0 10px;word-break:break-word;
+  }
+  .emergencia-meta{display:flex;flex-wrap:wrap;gap:6px}
+  .emergencia-meta .pill{
+    font-size:11.5px;font-weight:800;color:#ffdcdc;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,120,120,.28);border-radius:999px;padding:5px 10px;
+  }
+  .emergencia-meta .pill.fuerte{background:rgba(255,50,50,.32);border-color:rgba(255,120,120,.6);color:#fff}
+  @media (max-width:820px){
+    .emergencia-layout{grid-template-columns:1fr}
+    .ficha-form{grid-template-columns:1fr}
+  }
+
+  /* ---------- Avatar 3D intérprete (voz a señas) ---------- */
+  .avatar-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:14px;align-items:start}
+  .avatar-stage-panel{padding:12px}
+  .avatar-stage{
+    position:relative;width:100%;aspect-ratio:3/4;min-height:340px;max-height:min(72vh,720px);
+    border-radius:18px;overflow:hidden;border:1px solid rgba(46,224,106,.32);
+    background:
+      radial-gradient(600px 420px at 50% 18%,rgba(46,224,106,.18),transparent 62%),
+      radial-gradient(500px 340px at 50% 100%,rgba(59,180,255,.12),transparent 60%),
+      #04100a;
+    touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  }
+  .avatar-stage:active{cursor:grabbing}
+  #avatar-canvas{display:block;width:100%;height:100%}
+  .avatar-word{
+    position:absolute;left:0;right:0;bottom:14px;text-align:center;padding:0 14px;
+    font-size:clamp(34px,9vw,74px);font-weight:900;line-height:1;letter-spacing:-1.5px;
+    color:#fff;text-shadow:0 6px 30px rgba(46,224,106,.55),0 2px 6px rgba(0,0,0,.85);
+    pointer-events:none;word-break:break-word;
+  }
+  .avatar-word.chico{font-size:clamp(22px,6vw,44px)}
+  .avatar-render-tag{
+    position:absolute;top:10px;right:12px;font-size:10px;font-weight:800;letter-spacing:1.2px;
+    color:#9df7c6;background:rgba(4,16,10,.72);border:1px solid rgba(46,224,106,.35);
+    padding:5px 9px;border-radius:999px;pointer-events:none;
+  }
+  .avatar-sub{
+    position:absolute;top:10px;left:12px;font-size:10.5px;font-weight:800;letter-spacing:1px;
+    color:#bfe9d0;background:rgba(4,16,10,.72);border:1px solid rgba(255,255,255,.12);
+    padding:5px 9px;border-radius:999px;pointer-events:none;max-width:62%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .avatar-hint{font-size:11.5px;color:var(--muted);margin:9px 2px 0;text-align:center}
+  .avatar-talk{width:100%;font-size:15.5px;min-height:52px;margin-bottom:6px}
+  .avatar-frase{
+    font-size:clamp(15px,3.4vw,20px);font-weight:800;line-height:1.45;color:#dffbec;
+    min-height:24px;word-break:break-word;
+  }
+  .avatar-frase .actual{color:var(--accent2);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+  @media (max-width:820px){
+    .avatar-grid{grid-template-columns:1fr}
+    .avatar-stage{aspect-ratio:4/5;max-height:none;min-height:320px}
+  }
+
+  /* ---------- Créditos y propiedad intelectual ---------- */
+  .creditos-home{margin:24px auto 4px;max-width:900px;text-align:center}
+  .creditos-toggle{
+    font:inherit;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--muted);
+    background:transparent;border:1px dashed rgba(148,163,184,.28);border-radius:999px;
+    padding:7px 14px;cursor:pointer;transition:color .15s ease,border-color .15s ease;
+  }
+  .creditos-toggle:hover{color:var(--accent2);border-color:rgba(46,224,106,.45)}
+  .creditos-panel{
+    margin:12px auto 0;max-width:760px;text-align:left;border:1px solid var(--line-soft);
+    background:rgba(4,14,9,.6);border-radius:16px;padding:16px 18px;
+    font-size:12px;line-height:1.55;color:var(--muted);animation:fade .25s ease;
+  }
+  .creditos-panel[hidden]{display:none}
+  .creditos-panel h4{margin:0 0 8px;color:var(--accent2);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+  .creditos-panel p{margin:0 0 9px}
+  .creditos-panel p:last-child{margin-bottom:0}
+  .creditos-panel b{color:var(--text)}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo"></span><span>👤 Traductor de Señas Dual</span></div>
+    <div class="badge" id="net-badge">Wi-Fi local</div>
+  </header>
+
+  <main>
+    <!-- ===================== PANTALLA INICIAL ===================== -->
+    <section id="screen-home" class="screen active">
+      <div class="home-hero">
+        <span class="eyebrow">Sistema de traducción en red</span>
+        <h1>Elige el rol de este teléfono</h1>
+        <p class="lead">Conecta dos teléfonos a la misma red Wi-Fi. El <b>Teléfono 2</b> captura las señas y el <b>Teléfono 1</b> las muestra y las pronuncia en voz alta.</p>
+      </div>
+      <div class="roles">
+        <button class="role-card" type="button" onclick="enterCamera()">
+          <div class="role-icon">📷</div>
+          <div class="role-info">
+            <span class="role-tag">TELÉFONO 2</span>
+            <span class="role-name">Modo Cámara</span>
+            <span class="role-desc">Detecta señas y palabras en tiempo real con MediaPipe Hands.</span>
+          </div>
+        </button>
+        <button class="role-card" type="button" onclick="enterSpeaker()">
+          <div class="role-icon">🔊</div>
+          <div class="role-info">
+            <span class="role-tag">TELÉFONO 1</span>
+            <span class="role-name">Modo Bocina y Monitor</span>
+            <span class="role-desc">Recibe cada seña y la pronuncia en voz alta sin internet.</span>
+          </div>
+        </button>
+        <button class="role-card role-card-wide" type="button" onclick="enterTodoEnUno()">
+          <div class="role-icon">📱</div>
+          <div class="role-info">
+            <span class="role-tag">1 SOLO TELÉFONO</span>
+            <span class="role-name">Todo en Uno</span>
+            <span class="role-desc">Enciende la cámara, activa la voz offline y reproduce cada seña o alerta médica aquí mismo, con respuesta rápida escrita o dictada para la otra persona.</span>
+          </div>
+        </button>
+        <button class="role-card role-card-wide" type="button" onclick="enterAvatar('home')">
+          <div class="role-icon">👤</div>
+          <div class="role-info">
+            <span class="role-tag">AVATAR 3D · VOZ A SEÑAS</span>
+            <span class="role-name">Avatar 3D Intérprete</span>
+            <span class="role-desc">Habla o escribe una frase y un modelo articulado la interpreta con las señas guardadas o deletreando el alfabeto base. Gíralo con el dedo.</span>
+          </div>
+        </button>
+      </div>
+      <p class="hint">Abre esta misma dirección en el otro teléfono para emparejarlos, o usa Todo en Uno si solo tienes un teléfono.</p>
+      <div class="creditos-home">
+        <button class="creditos-toggle" type="button" onclick="toggleCreditos()">© Créditos y Propiedad Intelectual</button>
+        <div id="creditos-panel" class="creditos-panel" hidden>
+          <h4>Créditos y Propiedad Intelectual</h4>
+          <p>Esta aplicación fue creada por sus autores originales. El código fuente, la interfaz, el diccionario de señas, los textos y los recursos propios están protegidos por las normas de propiedad intelectual. Queda prohibida su reproducción, distribución, modificación, descompilación o ingeniería inversa sin autorización expresa.</p>
+          <p>Funciona de forma autónoma y sin servidor Python: las señas, el historial y la ficha médica se guardan únicamente en el <b>almacenamiento local</b> del dispositivo. La voz se genera con el sintetizador del navegador en español.</p>
+          <p>Diccionario precargado: <b id="credito-senas">0 señas</b>. Tecnologías: MediaPipe Hands (Apache License 2.0), Web Speech API, Canvas, Three.js, Service Worker y almacenamiento local del navegador. Las marcas y tecnologías de terceros pertenecen a sus respectivos titulares.</p>
+          <p>© 2026 Traductor de Señas Dual. Todos los derechos reservados. El uso de esta aplicación es responsabilidad del usuario. No sustituye la atención médica profesional ni la interpretación oficial de lengua de señas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MODO CÁMARA ===================== -->
+    <section id="screen-camera" class="screen">
+      <div class="screen-head">
+        <button class="btn ghost" type="button" onclick="salirCamera()">← Inicio</button>
+        <div class="head-title">Modo Cámara <span class="room-tag">TELÉFONO 2</span></div>
+        <div class="btn-row">
+          <button class="btn emergencia" type="button" onclick="abrirEmergencia()">🚑 Emergencia</button>
+          <button class="btn danger" type="button" onclick="limpiarTodo()">🗑️ Limpiar</button>
+        </div>
+      </div>
+      <div id="aio-banner" class="aio-banner hidden">📱 Modo Todo en Uno activo: la cámara, la voz offline y la respuesta rápida funcionan en este teléfono.</div>
+      <div class="camera-grid">
+        <div class="panel video-panel">
+          <div class="video-wrap">
+            <video id="video" playsinline muted autoplay></video>
+            <canvas id="overlay" width="640" height="480"></canvas>
+            <div id="mesa-overlay" class="mesa-overlay hidden"></div>
+            <div id="cam-status" class="cam-status">Iniciando cámara…</div>
+            <div id="grabar-overlay" class="grabar-overlay hidden">
+              <div id="grabar-num" class="grabar-num">3</div>
+              <div id="grabar-sub" class="grabar-sub">Prepárate</div>
+            </div>
+          </div>
+          <video id="video-aprendizaje" class="video-oculto" playsinline muted crossorigin="anonymous"></video>
+          <div class="detect-box">
+            <span class="label">Seña detectada</span>
+            <div id="cam-sena" class="sena-big">—</div>
+            <div class="phrase-row">Frase: <span id="cam-frase">_</span></div>
+            <div id="cam-tiempo" class="rec-time">Tiempo de reconocimiento: —</div>
+            <div id="cam-manos-estado" class="manos-estado hidden"></div>
+          </div>
+        </div>
+        <div class="camera-side">
+          <div class="panel peer-panel">
+            <div class="panel-title">Conectar con Monitor/PC</div>
+            <label class="label" for="peer-codigo">Código de sala (4 dígitos)</label>
+            <div class="peer-row">
+              <input id="peer-codigo" class="text-input peer-input" type="tel" inputmode="numeric" maxlength="4" placeholder="4829" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();conectarConMonitor();}">
+              <button id="btn-peer-conectar" class="btn primary" type="button" onclick="conectarConMonitor()">Conectar con Monitor/PC</button>
+            </div>
+            <button id="btn-peer-desconectar" class="btn ghost peer-desconectar oculto" type="button" onclick="desconectarMonitor()">Desconectar</button>
+            <div id="peer-cam-status" class="peer-status">Sin conexión directa. El código se muestra en Modo Bocina y Monitor.</div>
+          </div>
+          <div class="panel grabar-panel">
+            <div class="panel-title">Grabador de Seña</div>
+            <label class="label" for="sena-nombre">Nombre de la palabra</label>
+            <input id="sena-nombre" class="text-input" type="text" placeholder="Ej. Hola, Gracias…" maxlength="60" autocomplete="off">
+            <label class="label" for="sena-duracion" style="margin-top:4px">Tiempo de captura (seg)</label>
+            <input id="sena-duracion" class="text-input" type="number" min="1" max="15" step="1" value="3" inputmode="numeric" style="margin-bottom:10px">
+            <button id="btn-guardar-sena" class="btn primary" type="button" onclick="capturarYGuardarSena()">🎬 Grabar Seña</button>
+            <p id="guardar-status" class="tiny">Muestra una mano frente a la cámara y escribe el nombre.</p>
+            <div id="senas-lista" class="senas-lista"></div>
+          </div>
+          <div class="panel quick-panel">
+            <div class="panel-title">Controles rápidos</div>
+            <div class="btn-row wrap">
+              <button id="btn-lectura" class="btn" type="button" onclick="cambiarLectura()">Modo: TODO</button>
+              <button id="btn-deletreo" class="btn" type="button" onclick="toggleDeletreo()">Deletreo: OFF</button>
+            </div>
+            <div class="btn-row wrap" style="margin-top:8px">
+              <button id="btn-modo-privado" class="btn toggle-on" type="button" onclick="toggleModoPrivado()">🔒 Modo Privado: ON</button>
+              <button id="btn-pausar-mesa" class="btn" type="button" onclick="togglePausarDeteccion()">⏸️ Pausar Detección (Modo Mesa): OFF</button>
+            </div>
+            <div id="speed-seg" class="speed-seg">
+              <button class="chip" type="button" data-ms="800" onclick="setVelocidadReconocimiento(800, this)">Pausado 800ms</button>
+              <button class="chip activa" type="button" data-ms="400" onclick="setVelocidadReconocimiento(400, this)">Normal 400ms</button>
+              <button class="chip" type="button" data-ms="150" onclick="setVelocidadReconocimiento(150, this)">Turbo 150ms</button>
+            </div>
+            <p class="tiny">El modo privado evita enviar las señas al servidor. El modo mesa ignora el 25% inferior del encuadre.</p>
+          </div>
+          <div id="aio-panel" class="panel aio-panel hidden">
+            <div class="panel-title">Respuesta rápida · Todo en Uno</div>
+            <label class="label" for="aio-respuesta">Escribe o dicta un mensaje</label>
+            <textarea id="aio-respuesta" class="text-input aio-textarea" rows="2" maxlength="200" placeholder="Ej. Necesito agua, gracias…"></textarea>
+            <div class="btn-row wrap">
+              <button class="btn primary" type="button" onclick="enviarRespuestaRapida()">📨 Enviar y Hablar</button>
+              <button id="btn-aio-voz" class="btn" type="button" onclick="dictarRespuesta()">🎤 Dictar</button>
+            </div>
+            <div id="aio-alerta" class="aio-alerta hidden"></div>
+            <p id="aio-status" class="tiny">La respuesta se envía al otro teléfono y se pronuncia aquí.</p>
+          </div>
+        </div>
+      </div>
+      <div class="camera-extra">
+        <div class="panel">
+          <div class="panel-title">Aprender desde Video (Link o Archivo)</div>
+          <label class="label" for="video-nombre">Nombre de la palabra</label>
+          <input id="video-nombre" class="text-input" type="text" placeholder="Ej. Gracias…" maxlength="60" autocomplete="off">
+          <label id="label-video-archivo" class="btn primary file-btn" for="video-archivo">📁 Elegir Video de Galería</label>
+          <input id="video-archivo" class="file-input" type="file" accept="video/*" onchange="aprenderVideoDeGaleria(this)">
+          <label class="label" for="video-url">o URL del video</label>
+          <input id="video-url" class="text-input" type="url" placeholder="https://youtube.com/…  ·  TikTok  ·  etc." autocomplete="off" spellcheck="false">
+          <button id="btn-video-aprender" class="btn primary" type="button" onclick="descargarYAprenderVideo()">⬇️ Descargar y Aprender</button>
+          <div id="video-progreso" class="progreso hidden">
+            <div id="video-progreso-fill" class="progreso-fill"></div>
+          </div>
+          <p id="video-status" class="tiny">Elige un video de la galería o pega un enlace, y escribe el nombre de la palabra.</p>
+        </div>
+        <div class="panel history-panel">
+          <div class="panel-title">Historial</div>
+          <ul id="cam-history" class="history-list"></ul>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Señas reconocidas</div>
+          <p class="tiny"><b>Letras:</b> A · B · C · D · E · F · G · H · I · K · L · O · P · Q · S · U · V · W · Y</p>
+          <p class="tiny"><b>Palabras:</b> Hola · Bien · Mal · Te quiero · señas guardadas (una o dos manos)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MODO BOCINA ===================== -->
+    <section id="screen-speaker" class="screen">
+      <div class="screen-head">
+        <button class="btn ghost" type="button" onclick="salirSpeaker()">← Inicio</button>
+        <div class="head-title">Modo Bocina y Monitor <span class="room-tag">TELÉFONO 1</span></div>
+        <div class="btn-row">
+          <button class="btn emergencia" type="button" onclick="abrirEmergencia()">🚑 Emergencia</button>
+          <div class="live-badge"><span class="dot"></span> EN VIVO</div>
+        </div>
+      </div>
+      <div id="spk-emergencia" class="emergencia-card hidden"></div>
+      <div class="speaker-grid">
+        <div class="panel monitor-panel">
+          <div class="sala-card">
+            <span class="label">Código de sala para conectar</span>
+            <div id="sala-codigo" class="sala-codigo">lensegua-····</div>
+            <div class="sala-sub">En el otro dispositivo entra a <b>Modo Cámara</b> y escribe los 4 dígitos.</div>
+            <div id="peer-spk-status" class="peer-status">Preparando conexión directa…</div>
+          </div>
+          <span class="label">Seña actual</span>
+          <div id="spk-sena" class="sena-huge empty">—</div>
+          <div class="speaker-actions">
+            <button class="btn primary" type="button" onclick="probarVoz()">🔊 Probar Voz</button>
+            <button class="btn" type="button" onclick="mostrarFichaMonitor()">🪪 Ficha Médica</button>
+            <button class="btn" type="button" onclick="enterAvatar('speaker')">Avatar 3D</button>
+          </div>
+          <div id="spk-ficha" class="ficha-card hidden"></div>
+          <div id="spk-status" class="status-line">Consultando el estado…</div>
+        </div>
+        <div class="panel history-panel">
+          <div class="panel-title">Historial capturado por Teléfono 2</div>
+          <ul id="spk-history" class="history-list large"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AVATAR 3D INTÉRPRETE ===================== -->
+    <section id="screen-avatar" class="screen">
+      <div class="screen-head">
+        <button class="btn ghost" type="button" onclick="salirAvatar()">← Volver</button>
+        <div class="head-title">Avatar 3D Intérprete <span class="room-tag">VOZ A SEÑAS</span></div>
+        <div class="live-badge"><span class="dot"></span> EN VIVO</div>
+      </div>
+      <div class="avatar-grid">
+        <div class="panel avatar-stage-panel">
+          <div id="avatar-stage" class="avatar-stage">
+            <canvas id="avatar-canvas"></canvas>
+            <span id="avatar-sub" class="avatar-sub">Avatar 3D</span>
+            <span id="avatar-render" class="avatar-render-tag">Canvas 3D</span>
+            <div id="avatar-word" class="avatar-word">Listo</div>
+          </div>
+          <p class="avatar-hint">Arrastra con el dedo o el mouse para girar al intérprete. Seña actual en grande.</p>
+        </div>
+        <div class="side-col">
+          <div class="panel">
+            <div class="panel-title">Hablar o escribir</div>
+            <button id="btn-avatar-hablar" class="btn primary avatar-talk" type="button" onclick="hablarAlAvatar()">🎤 Hablar al Avatar 3D</button>
+            <label class="label" for="avatar-texto">o escribe la frase (funciona sin internet)</label>
+            <input id="avatar-texto" class="text-input" type="text" maxlength="160" placeholder="Ej. Hola, necesito agua…" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault();interpretarTextoAvatar();}">
+            <button class="btn primary" type="button" onclick="interpretarTextoAvatar()">Interpretar</button>
+            <p id="avatar-status" class="tiny">Habla o escribe una frase para que el avatar la interprete.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Velocidad de interpretación</div>
+            <div id="avatar-speed" class="speed-seg">
+              <button class="chip" type="button" data-sp="0.5" onclick="setAvatarSpeed(0.5, this)">0.5x</button>
+              <button class="chip activa" type="button" data-sp="1" onclick="setAvatarSpeed(1, this)">1x</button>
+              <button class="chip" type="button" data-sp="1.5" onclick="setAvatarSpeed(1.5, this)">1.5x</button>
+            </div>
+            <p class="tiny">Ajusta la suavidad de la animación sin detener la interpretación.</p>
+          </div>
+          <div class="panel">
+            <div class="panel-title">Frase interpretada</div>
+            <div id="avatar-frase" class="avatar-frase">—</div>
+            <p class="tiny">Cada palabra se busca en <b>mis_senas.json</b>. Si no está guardada, se deletrea con el alfabeto base.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EMERGENCIA MÉDICA ===================== -->
+    <section id="screen-emergencia" class="screen">
+      <div class="screen-head">
+        <button class="btn ghost" type="button" onclick="cerrarEmergencia()">← Volver</button>
+        <div class="head-title">Emergencia Médica y Síntomas <span class="room-tag">URGENTE</span></div>
+        <button class="btn" type="button" onclick="mostrarFichaEmergencia()">🪪 Ver Ficha</button>
+        <button class="btn eliminar-ficha" type="button" onclick="eliminarFichaMedica()">🗑️ Eliminar Ficha</button>
+      </div>
+      <div class="emergencia-aviso">
+        🚨 Toca la zona del cuerpo, marca los síntomas y la intensidad. Al comunicar, el Teléfono 1 mostrará una tarjeta médica y pronunciará la frase clínica.
+      </div>
+      <div class="emergencia-layout">
+        <div class="panel">
+          <div class="panel-title">1. Zona del cuerpo</div>
+          <div class="body-svg-wrap">
+            <svg id="cuerpo-svg" viewBox="0 0 240 400" role="img" aria-label="Silueta del cuerpo humano para seleccionar zonas de síntomas">
+              <g class="zona" data-zona="Cabeza">
+                <circle class="fig" cx="120" cy="46" r="29"/>
+              </g>
+              <g class="zona" data-zona="Garganta">
+                <rect class="fig" x="108" y="74" width="24" height="26" rx="8"/>
+              </g>
+              <g id="zona-pecho" class="zona" data-zona="Pecho">
+                <path class="fig" d="M78 104 Q120 90 162 104 L170 168 Q120 180 70 168 Z"/>
+              </g>
+              <g id="zona-estomago" class="zona" data-zona="Estómago">
+                <path class="fig" d="M70 168 Q120 180 170 168 L160 232 Q120 242 80 232 Z"/>
+              </g>
+              <g id="zona-espalda" class="zona zona-off" data-zona="Espalda">
+                <path class="fig" d="M78 104 Q120 90 162 104 L170 232 Q120 244 70 232 Z"/>
+                <line x1="120" y1="114" x2="120" y2="226" stroke="rgba(255,255,255,.32)" stroke-width="3" stroke-linecap="round" pointer-events="none"/>
+                <circle cx="98" cy="140" r="9" fill="rgba(255,255,255,.12)" pointer-events="none"/>
+                <circle cx="142" cy="140" r="9" fill="rgba(255,255,255,.12)" pointer-events="none"/>
+              </g>
+              <g class="zona" data-zona="Brazos">
+                <rect class="fig" x="34" y="108" width="27" height="128" rx="13" transform="rotate(7 47 172)"/>
+                <rect class="fig" x="179" y="108" width="27" height="128" rx="13" transform="rotate(-7 193 172)"/>
+              </g>
+              <g class="zona" data-zona="Piernas">
+                <rect class="fig" x="85" y="238" width="31" height="132" rx="15"/>
+                <rect class="fig" x="124" y="238" width="31" height="132" rx="15"/>
+              </g>
+            </svg>
+          </div>
+          <div class="vista-toggle">
+            <button id="btn-vista-cuerpo" class="btn ghost" type="button" onclick="cambiarVistaCuerpo()">👤 Ver espalda</button>
+          </div>
+          <div class="chips" id="zonas-chips">
+            <button class="chip" type="button" data-zona="Cabeza" onclick="toggleZona(this)">Cabeza</button>
+            <button class="chip" type="button" data-zona="Garganta" onclick="toggleZona(this)">Garganta</button>
+            <button class="chip" type="button" data-zona="Pecho" onclick="toggleZona(this)">Pecho</button>
+            <button class="chip" type="button" data-zona="Estómago" onclick="toggleZona(this)">Estómago</button>
+            <button class="chip" type="button" data-zona="Espalda" onclick="toggleZona(this)">Espalda</button>
+            <button class="chip" type="button" data-zona="Brazos" onclick="toggleZona(this)">Brazos</button>
+            <button class="chip" type="button" data-zona="Piernas" onclick="toggleZona(this)">Piernas</button>
+          </div>
+        </div>
+        <div class="side-col">
+          <div class="panel">
+            <div class="panel-title">2. Síntomas frecuentes</div>
+            <div class="chips" id="sintomas-chips">
+              <button class="chip" type="button" data-sintoma="Fiebre" onclick="toggleSintoma(this)">Fiebre</button>
+              <button class="chip" type="button" data-sintoma="Mareo" onclick="toggleSintoma(this)">Mareo</button>
+              <button class="chip" type="button" data-sintoma="Falta de aire" onclick="toggleSintoma(this)">Falta de aire</button>
+              <button class="chip" type="button" data-sintoma="Náuseas" onclick="toggleSintoma(this)">Náuseas</button>
+              <button class="chip" type="button" data-sintoma="Alergia" onclick="toggleSintoma(this)">Alergia</button>
+              <button class="chip" type="button" data-sintoma="Sangrado" onclick="toggleSintoma(this)">Sangrado</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-title">3. Intensidad</div>
+            <div class="seg" id="intensidad-seg">
+              <button class="chip" type="button" data-intensidad="Leve" onclick="setIntensidad(this)">Leve</button>
+              <button class="chip" type="button" data-intensidad="Moderado" onclick="setIntensidad(this)">Moderado</button>
+              <button class="chip" type="button" data-intensidad="Fuerte / Urgente" onclick="setIntensidad(this)">Fuerte / Urgente</button>
+            </div>
+            <div class="panel-title" style="margin:16px 0 0">4. Tiempo de inicio</div>
+            <div class="seg" id="inicio-seg">
+              <button class="chip" type="button" data-inicio="Hoy" onclick="setInicio(this)">Hoy</button>
+              <button class="chip" type="button" data-inicio="Ayer" onclick="setInicio(this)">Ayer</button>
+              <button class="chip" type="button" data-inicio="Varios días" onclick="setInicio(this)">Varios días</button>
+            </div>
+            <div id="emergencia-resumen" class="emergencia-resumen">Selecciona al menos una zona o síntoma para preparar la frase clínica.</div>
+            <button id="btn-comunicar" class="btn comunicar" type="button" onclick="comunicarEmergencia()">📣 Comunicar Síntomas al Doctor</button>
+            <p id="emergencia-status" class="tiny"></p>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <div class="panel-title">Ficha Médica Rápida</div>
+        <div class="ficha-form">
+          <div>
+            <label class="label" for="ficha-nombre">Nombre</label>
+            <input id="ficha-nombre" class="text-input" type="text" maxlength="60" placeholder="Nombre del paciente" autocomplete="name">
+          </div>
+          <div>
+            <label class="label" for="ficha-tipo-sangre">Tipo de sangre</label>
+            <input id="ficha-tipo-sangre" class="text-input" type="text" maxlength="12" placeholder="Ej. O+" autocomplete="off">
+          </div>
+          <div class="campo-full">
+            <label class="label" for="ficha-alergias">Alergias</label>
+            <input id="ficha-alergias" class="text-input" type="text" maxlength="180" placeholder="Ej. Penicilina, polen…" autocomplete="off">
+          </div>
+          <div class="campo-full">
+            <label class="label" for="ficha-contacto">Contacto de emergencia</label>
+            <input id="ficha-contacto" class="text-input" type="text" maxlength="80" placeholder="Ej. Ana (mamá) 555 123 4567" autocomplete="off">
+          </div>
+        </div>
+        <div class="btn-row wrap" style="margin-top:4px">
+          <button id="btn-guardar-ficha" class="btn primary" type="button" onclick="guardarFichaMedica()">💾 Guardar Ficha</button>
+          <button class="btn" type="button" onclick="mostrarFichaEmergencia()">🪪 Mostrar Ficha</button>
+          <button class="btn eliminar-ficha" type="button" onclick="eliminarFichaMedica()">🗑️ Eliminar Ficha</button>
+        </div>
+        <p id="ficha-status" class="tiny"></p>
+        <div id="ficha-preview" class="ficha-card hidden"></div>
+      </div>
+    </section>
+  </main>
+
+<script src="./datos_senas.js"></script>
+<script src="./app.min.js"></script>
+</body>
+</html>

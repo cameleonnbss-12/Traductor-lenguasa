@@ -8,5 +8,11 @@
     "activo": true,
     "dispositivo": "LIBRE",
     "nota": "Usuario 1"
+  },
+  "AUTORIZACION-1": {
+    "activo": true,
+    "dispositivo": "LIBRE",
+    "nota": "Usuario 2"
   }
 }
+

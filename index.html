@@ -546,9 +546,68 @@
   .creditos-panel p{margin:0 0 9px}
   .creditos-panel p:last-child{margin-bottom:0}
   .creditos-panel b{color:var(--text)}
+
+  /* ---------- Activación por licencia ---------- */
+  body.licencia-bloqueada{overflow:hidden}
+  .licencia-overlay{
+    position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+    padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(700px 500px at 50% 0%,rgba(46,224,106,.18),transparent 65%),
+      rgba(3,9,6,.93);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .licencia-overlay[hidden]{display:none}
+  .licencia-card{
+    width:100%;max-width:400px;text-align:center;padding:30px 24px 22px;
+    background:linear-gradient(165deg,rgba(20,44,33,.98),rgba(7,18,12,.99));
+    border:1px solid var(--line);border-radius:26px;box-shadow:0 28px 80px rgba(0,0,0,.65);
+    animation:fade .28s ease;
+  }
+  .licencia-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 20px}
+  .licencia-logo img{width:48px;height:48px;border-radius:14px;box-shadow:0 8px 22px rgba(46,224,106,.18)}
+  .licencia-logo-text{
+    font-size:21px;font-weight:900;letter-spacing:3px;
+    background:linear-gradient(120deg,#fff,#9af7c3 55%,#4be0b0);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .licencia-eyebrow{margin:0 0 6px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent2)}
+  .licencia-card h2{margin:0 0 10px;font-size:20px;letter-spacing:-.2px}
+  .licencia-desc{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.55}
+  .licencia-input{text-align:center;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;font-size:15px;margin-bottom:4px}
+  .licencia-status{min-height:18px;margin:6px 0 10px;font-size:12px;font-weight:700;color:var(--accent2)}
+  .licencia-status.error{color:#ff9b9b}
+  .licencia-btn{width:100%;min-height:50px;font-size:15px}
+  .licencia-device{margin:14px 0 8px;text-align:center;word-break:break-all}
+  .licencia-device-label{display:block;margin:0 0 4px;font-size:9px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent2);opacity:.9}
+  .licencia-device code{display:block;padding:8px 10px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(0,0,0,.28);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;letter-spacing:.4px;color:var(--text)}
+  .licencia-copy{display:inline-flex;align-items:center;justify-content:center;margin:0 auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(46,224,106,.08);color:var(--accent2);font-size:10.5px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:background .18s ease,border-color .18s ease}
+  .licencia-copy:active{background:rgba(46,224,106,.2)}
+  .licencia-foot{margin:14px 0 0;font-size:10.5px;letter-spacing:.4px;color:var(--muted);opacity:.85}
 </style>
 </head>
 <body>
+  <div id="licencia-overlay" class="licencia-overlay" role="dialog" aria-modal="true" aria-labelledby="licencia-titulo">
+    <div class="licencia-card">
+      <div class="licencia-logo">
+        <img src="./icon.svg" alt="Logo de LENSEGUA">
+        <span class="licencia-logo-text">LENSEGUA</span>
+      </div>
+      <p class="licencia-eyebrow">Activación por licencia</p>
+      <h2 id="licencia-titulo">Código de Autorización</h2>
+      <p class="licencia-desc">Ingresa tu código para activar el Traductor de Señas Dual en este dispositivo.</p>
+      <input id="licencia-codigo" class="text-input licencia-input" type="text" maxlength="64" placeholder="LENSEGUA-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p id="licencia-status" class="licencia-status" role="status"></p>
+      <button id="btn-activar-licencia" class="btn primary licencia-btn" type="button" onclick="activarLicencia()">Activar Aplicación</button>
+      <div class="licencia-device">
+        <span class="licencia-device-label">ID de este dispositivo</span>
+        <code id="licencia-device-id">—</code>
+      </div>
+      <button id="btn-copiar-id" class="licencia-copy" type="button" onclick="copiarIdDispositivo()">Copiar ID de este dispositivo</button>
+      <p class="licencia-foot">Licencia verificada en línea · Requiere conexión para activar</p>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="brand"><span class="logo"></span><span>👤 Traductor de Señas Dual</span></div>
     <div class="badge" id="net-badge">Wi-Fi local</div>

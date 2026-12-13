@@ -1,0 +1,12 @@
+{
+  "LENSEGUA-MASTER-2026": {
+    "activo": true,
+    "dispositivo": "LIBRE",
+    "nota": "Administrador"
+  },
+  "INVITADO-01": {
+    "activo": true,
+    "dispositivo": "LIBRE",
+    "nota": "Usuario 1"
+  }
+}

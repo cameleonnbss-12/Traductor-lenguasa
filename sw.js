@@ -1,5 +1,5 @@
 /* Traductor de Señas Dual · Service Worker offline */
-const VERSION = 'senas-dual-1.0.2';
+const VERSION = 'senas-dual-1.0.3';
 const CACHE = 'senas-dual-cache-' + VERSION;
 
 const CORE = [
@@ -53,6 +53,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  /* La lista de licencias siempre se consulta en línea para detectar revocaciones. */
+  if (url.pathname.endsWith('/licencias.json')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
